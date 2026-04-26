@@ -1,0 +1,39 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from .config import get_settings
+from .database import init_db
+from .services.seed import seed
+from .routers import youth, employer, voice, analytics, matching
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await init_db()
+    await seed()
+    yield
+
+
+app = FastAPI(title="Lumen API", lifespan=lifespan)
+
+settings = get_settings()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.frontend_origin, "http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/api/health")
+async def health():
+    return {"status": "ok"}
+
+
+app.include_router(youth.router)
+app.include_router(employer.router)
+app.include_router(voice.router)
+app.include_router(analytics.router)
+app.include_router(matching.router)

@@ -1,0 +1,187 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  background: #0b0b0f;
+  color: #f4f4f5;
+}
+
+.card {
+  @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur p-5;
+}
+
+.kbd {
+  @apply rounded bg-white/10 px-1.5 py-0.5 text-xs text-white/80 border border-white/10;
+}
+
+.btn {
+  @apply inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition;
+}
+
+.btn-primary {
+  @apply btn bg-accent text-white hover:bg-accent/90;
+}
+
+.btn-ghost {
+  @apply btn bg-white/5 text-white hover:bg-white/10 border border-white/10;
+}
+
+.input, .select, .textarea {
+  @apply w-full rounded-xl bg-white/5 border border-white/10 px-3.5 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-accent/60;
+}
+
+.textarea {
+  @apply min-h-[160px];
+}
+
+.tag {
+  @apply inline-flex items-center gap-1 rounded-full bg-white/5 border border-white/10 px-2.5 py-1 text-xs text-white/80;
+}
+
+.metric {
+  @apply text-3xl font-semibold tracking-tight;
+}
+
+.muted {
+  @apply text-white/60;
+}
+
+.glow {
+  box-shadow: 0 0 0 1px rgba(124, 92, 255, 0.4), 0 8px 30px -10px rgba(124, 92, 255, 0.45);
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+.dot-pulse { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+/* Leaflet dark-theme overrides */
+.leaflet-container {
+  font-family: inherit;
+}
+.leaflet-container .leaflet-control-attribution {
+  background: rgba(15, 23, 42, 0.8);
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 10px;
+}
+.leaflet-container .leaflet-control-attribution a {
+  color: rgba(125, 211, 252, 0.85);
+}
+.leaflet-container .leaflet-bar a {
+  background: rgba(15, 23, 42, 0.85);
+  color: #f4f4f5;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.leaflet-container .leaflet-bar a:hover {
+  background: rgba(30, 41, 59, 0.95);
+}
+.leaflet-tooltip {
+  background: rgba(15, 23, 42, 0.95);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  box-shadow: 0 8px 24px -8px rgba(0,0,0,0.6);
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.leaflet-tooltip-top:before { border-top-color: rgba(15, 23, 42, 0.95); }
+.leaflet-tooltip-bottom:before { border-bottom-color: rgba(15, 23, 42, 0.95); }
+.leaflet-tooltip-left:before { border-left-color: rgba(15, 23, 42, 0.95); }
+.leaflet-tooltip-right:before { border-right-color: rgba(15, 23, 42, 0.95); }
+.leaflet-popup-content-wrapper {
+  background: rgba(15, 23, 42, 0.97);
+  color: #f4f4f5;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+}
+.leaflet-popup-content {
+  margin: 12px 14px;
+}
+.leaflet-popup-tip {
+  background: rgba(15, 23, 42, 0.97);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+.leaflet-popup-close-button {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+.leaflet-popup-close-button:hover {
+  color: #fff !important;
+}
+
+/* MapLibre dark-theme overrides — !important because maplibre-gl.css is
+   loaded by the dynamically-imported map component AFTER this file. */
+.maplibregl-popup .maplibregl-popup-content {
+  background: rgba(11, 17, 32, 0.97) !important;
+  color: #f4f4f5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 14px !important;
+  padding: 14px 16px !important;
+  box-shadow: 0 16px 40px -12px rgba(0,0,0,0.7) !important;
+}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: rgba(11, 17, 32, 0.97) !important;
+  border-bottom-color: transparent !important;
+}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: rgba(11, 17, 32, 0.97) !important;
+  border-top-color: transparent !important;
+}
+.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: rgba(11, 17, 32, 0.97) !important;
+  border-left-color: transparent !important;
+}
+.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: rgba(11, 17, 32, 0.97) !important;
+  border-right-color: transparent !important;
+}
+.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: rgba(11, 17, 32, 0.97) !important;
+}
+.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: rgba(11, 17, 32, 0.97) !important;
+}
+.maplibregl-popup-close-button {
+  color: rgba(255, 255, 255, 0.75) !important;
+  font-size: 20px !important;
+  font-weight: 300 !important;
+  padding: 2px 10px !important;
+  right: 4px !important;
+  top: 2px !important;
+  background: transparent !important;
+}
+.maplibregl-popup-close-button:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 6px !important;
+}
+.maplibregl-ctrl-group {
+  background: rgba(15, 23, 42, 0.85) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+.maplibregl-ctrl button,
+.maplibregl-ctrl-group button {
+  background-color: transparent !important;
+}
+.maplibregl-ctrl button:hover,
+.maplibregl-ctrl-group button:hover {
+  background-color: rgba(30, 41, 59, 0.95) !important;
+}
+.maplibregl-ctrl-icon {
+  filter: invert(0.9);
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(15, 23, 42, 0.7) !important;
+  color: rgba(255, 255, 255, 0.55) !important;
+  font-size: 10px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: rgba(125, 211, 252, 0.85) !important;
+}

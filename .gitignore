@@ -1,0 +1,18 @@
+.env
+.env.local
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+.next/
+.DS_Store
+*.log
+dist/
+build/
+
+# Editor / agent metadata
+.claude/
+
+# Internal design docs (kept locally, not published)
+AGENTS_AND_FEATURES.md
+SYSTEM_DESIGN.md
