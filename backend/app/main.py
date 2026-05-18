@@ -18,9 +18,13 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Lumen API", lifespan=lifespan)
 
 settings = get_settings()
+# Explicit allow-list of canonical origins (localhost + the FRONTEND_ORIGIN
+# you set in your hosted env). The regex additionally allows every Vercel
+# preview deployment so any branch/PR preview can talk to the API.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.frontend_origin, "http://localhost:3000"],
+    allow_origins=[settings.frontend_origin, "http://localhost:3000", "http://localhost:3001"],
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)*vercel\.app$",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

@@ -65,7 +65,7 @@ flowchart LR
     end
 
     subgraph EXT["🌐 External APIs"]
-        OR[OpenRouter · Claude]
+        OR[OpenRouter · Gemma 4]
         EL[ElevenLabs · TTS + STT]
         OSM[OpenStreetMap · CartoDB tiles]
     end
@@ -126,7 +126,7 @@ FRONTEND_PORT=3001 docker compose up
 | **Streaming UI** | Server-Sent Events (`fetch` + ReadableStream parser) |
 | **Backend** | FastAPI · Uvicorn · Python 3.11 · async/await |
 | **Database** | PostgreSQL 16 · SQLAlchemy 2 · asyncpg |
-| **LLM** | OpenRouter → Anthropic Claude (configurable) |
+| **LLM** | OpenRouter → Google Gemma 4 (27B for the council, E4B for offline / on-device — configurable) |
 | **Agents** | 18 specialised LLM + deterministic agents in 3 streaming councils |
 | **Infra** | Docker Compose (3 services) |
 
@@ -501,7 +501,7 @@ unmapped/
 |---|---|---|
 | `DATABASE_URL` | `postgresql+asyncpg://unmapped:unmapped@postgres:5432/unmapped` | Docker Compose injects this |
 | `OPENROUTER_API_KEY` | _(required)_ | from https://openrouter.ai/keys |
-| `OPENROUTER_MODEL` | `anthropic/claude-3.5-sonnet` | swap to any OpenRouter model id |
+| `OPENROUTER_MODEL` | `google/gemma-4-27b-it` | swap to any OpenRouter model id · use `google/gemma-4-e4b-it` for the on-device / offline-friendly variant |
 | `ELEVENLABS_API_KEY` | _(required for voice)_ | from https://elevenlabs.io |
 | `ELEVENLABS_VOICE_ID` | `21m00Tcm4TlvDq8ikWAM` | "Rachel" — replace with any voice |
 | `ELEVENLABS_MODEL_ID` | `eleven_turbo_v2_5` | multilingual, auto-detects language |

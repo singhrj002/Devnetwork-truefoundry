@@ -8,7 +8,13 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+asyncpg://unmapped:unmapped@localhost:5433/unmapped"
 
     openrouter_api_key: str = ""
-    openrouter_model: str = "anthropic/claude-3.5-sonnet"
+    # Gemma 4 powers every agent in the council.
+    #   google/gemma-4-27b-it  — best quality, runs in the cloud (council default)
+    #   google/gemma-4-31b-it  — larger, more capacity for complex reasoning
+    #   google/gemma-4-e4b-it  — lightweight, designed to run on-device / offline-first
+    #   google/gemma-4-e2b-it  — smallest edge variant (sub-2B params)
+    # Override via OPENROUTER_MODEL env var without touching code.
+    openrouter_model: str = "google/gemma-4-27b-it"
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     openrouter_app_title: str = "Lumen"
     openrouter_app_referrer: str = "http://localhost:3000"

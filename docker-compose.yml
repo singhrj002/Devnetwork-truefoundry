@@ -27,6 +27,10 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://unmapped:unmapped@postgres:5432/unmapped
       FRONTEND_ORIGIN: http://localhost:3000
+      # docker-compose `environment` overrides values in `env_file`, so these
+      # take precedence over whatever's set in backend/.env. Pin Gemma 4 + brand.
+      OPENROUTER_MODEL: google/gemma-4-27b-it
+      OPENROUTER_APP_TITLE: Lumen
     ports:
       - "8000:8000"
     depends_on:
