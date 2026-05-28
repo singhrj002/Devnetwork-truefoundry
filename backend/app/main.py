@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import get_settings
 from .database import init_db
 from .services.seed import seed
+from .services.openrouter import gateway_status
 from .routers import youth, employer, voice, analytics, matching
 
 
@@ -33,7 +34,7 @@ app.add_middleware(
 
 @app.get("/api/health")
 async def health():
-    return {"status": "ok"}
+    return {"status": "ok", "llm": gateway_status()}
 
 
 app.include_router(youth.router)

@@ -1,6 +1,7 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GatewayStatus } from "../components/GatewayStatus";
 
 export const metadata: Metadata = {
   title: "Lumen — Opportunity Infrastructure for Youth",
@@ -14,10 +15,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen">
         <header className="border-b border-white/10 sticky top-0 z-30 backdrop-blur bg-ink/70">
           <div className="mx-auto max-w-7xl px-6 h-14 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-              <span className="inline-block size-2 rounded-full bg-accent dot-pulse" />
-              Lumen
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
+                <span className="inline-block size-2 rounded-full bg-accent dot-pulse" />
+                Lumen
+              </Link>
+              <GatewayStatus />
+            </div>
             <nav className="flex items-center gap-3 text-sm text-white/70">
               <Link href="/youth/login" className="hover:text-white">Youth</Link>
               <Link href="/employer/post" className="hover:text-white">Employer</Link>

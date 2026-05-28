@@ -31,6 +31,16 @@ services:
       # take precedence over whatever's set in backend/.env. Pin Gemma 4 + brand.
       OPENROUTER_MODEL: google/gemma-4-27b-it
       OPENROUTER_APP_TITLE: Lumen
+      # ----- Resilient LLM gateway (TrueFoundry) -----
+      # If TRUEFOUNDRY_API_KEY + TRUEFOUNDRY_BASE_URL are set, all 18 agents
+      # route through TrueFoundry AI Gateway (cross-provider failover + retries)
+      # instead of OpenRouter direct. Set them in your shell or backend/.env.
+      TRUEFOUNDRY_API_KEY: ${TRUEFOUNDRY_API_KEY:-}
+      TRUEFOUNDRY_BASE_URL: ${TRUEFOUNDRY_BASE_URL:-}
+      # Chaos mode — fail a fraction of LLM calls so the demo can showcase
+      # the deterministic fallback chain. Off by default.
+      #   off | on | 0.30   (off = 0%, on = 30%, decimal = explicit rate)
+      LUMEN_CHAOS_MODE: ${LUMEN_CHAOS_MODE:-off}
     ports:
       - "8000:8000"
     depends_on:

@@ -10,9 +10,49 @@ An end-to-end opportunity platform built for the unmapped majority — youth who
 
 ---
 
-[Architecture](#-architecture) · [Quick start](#-quick-start) · [Features](#-features) · [Agent councils](#-agent-councils) · [API](#-api-surface) · [Country packs](#-country-packs)
+[TrueFoundry resilience](#-truefoundry-ai-gateway--resilient-agents) · [Architecture](#-architecture) · [Quick start](#-quick-start) · [Features](#-features) · [Agent councils](#-agent-councils) · [API](#-api-surface) · [Country packs](#-country-packs)
 
 </div>
+
+---
+
+## 🛡️ TrueFoundry AI Gateway — Resilient Agents
+
+> **Built for the DevNetwork [AI + ML] Hackathon 2026 "Resilient Agents" track.**
+
+Lumen runs **18 agents across 3 streaming councils**. Any one of them can fail mid-stream — a flaky LLM, a model deprecation, a rate-limit storm — and a fragile pipeline would leave a youth, an employer, or a policy maker staring at a half-rendered dashboard. Lumen does not.
+
+**Two layers of resilience**, both visible live on the UI:
+
+### 1. TrueFoundry AI Gateway (gateway-level failover)
+All 18 agents speak the OpenAI-compatible Chat Completions protocol through a single client (`backend/app/services/openrouter.py`). When `TRUEFOUNDRY_API_KEY` + `TRUEFOUNDRY_BASE_URL` are set, every LLM call routes through **TrueFoundry AI Gateway**, which adds:
+- **Cross-provider failover** — OpenRouter → Anthropic → Google direct, transparently
+- **Automatic retries** with exponential backoff
+- **Request-level observability** — every agent call traceable in the TrueFoundry dashboard
+- **Caching + rate-limit smoothing**
+
+Switching gateways is **one env var** — no code change, no rebuild of the agent layer.
+
+### 2. Deterministic synthesizer fallback (application-level resilience)
+Every LLM agent (`backend/app/agents/*.py`) ships with a hand-tuned `_fallback()` synthesizer. If the gateway raises after retries, the agent yields a structurally-equivalent deterministic output and the SSE stream keeps flowing. **The UI never hangs on a failed model call.**
+
+### 3. Chaos mode — proves it on demand
+Set `LUMEN_CHAOS_MODE=on` (or `=0.3`, `=0.5`, etc.) and a configurable fraction of LLM calls **fail on purpose**. The header badge turns into a pulsing amber `⚡ CHAOS 50%`. Run any council — half the agents hit their deterministic fallback, the UX keeps streaming. This is the demo that judges actually see.
+
+```bash
+# Resilient gateway path (recommended for the demo)
+export TRUEFOUNDRY_API_KEY=tfy-xxxxx
+export TRUEFOUNDRY_BASE_URL=https://your-org.truefoundry.cloud/api/llm
+export LUMEN_CHAOS_MODE=0.5   # 50% forced LLM failures
+docker compose up -d --force-recreate backend
+# → header badge: 🛡 TrueFoundry Gateway · 🧬 gemma-4-27b-it · ⚡ CHAOS 50%
+```
+
+| Surface | Where to look | Proves |
+|---|---|---|
+| `GET /api/health` | `llm.gateway` / `llm.chaos_rate` | Which gateway is live, current chaos rate |
+| Header chip | top-left, every page | TrueFoundry vs OpenRouter at a glance |
+| Council streams | `/employer/post`, `/intelligence` | Deterministic fallbacks rendering when LLM fails |
 
 ---
 
@@ -126,7 +166,8 @@ FRONTEND_PORT=3001 docker compose up
 | **Streaming UI** | Server-Sent Events (`fetch` + ReadableStream parser) |
 | **Backend** | FastAPI · Uvicorn · Python 3.11 · async/await |
 | **Database** | PostgreSQL 16 · SQLAlchemy 2 · asyncpg |
-| **LLM** | OpenRouter → Google Gemma 4 (27B for the council, E4B for offline / on-device — configurable) |
+| **LLM gateway** | **TrueFoundry AI Gateway** (production / resilient path) → OpenRouter (default fallback) — both speak OpenAI-compatible Chat Completions, switched by a single env var |
+| **LLM** | Google Gemma 4 (27B for the council, E4B for offline / on-device — configurable) |
 | **Agents** | 18 specialised LLM + deterministic agents in 3 streaming councils |
 | **Infra** | Docker Compose (3 services) |
 
@@ -500,8 +541,11 @@ unmapped/
 | Var | Default | Notes |
 |---|---|---|
 | `DATABASE_URL` | `postgresql+asyncpg://unmapped:unmapped@postgres:5432/unmapped` | Docker Compose injects this |
-| `OPENROUTER_API_KEY` | _(required)_ | from https://openrouter.ai/keys |
+| `OPENROUTER_API_KEY` | _(required)_ | from https://openrouter.ai/keys — used when no TrueFoundry key is set |
 | `OPENROUTER_MODEL` | `google/gemma-4-27b-it` | swap to any OpenRouter model id · use `google/gemma-4-e4b-it` for the on-device / offline-friendly variant |
+| `TRUEFOUNDRY_API_KEY` | _(optional)_ | from your TrueFoundry workspace — enables the resilient gateway path |
+| `TRUEFOUNDRY_BASE_URL` | _(optional)_ | e.g. `https://your-org.truefoundry.cloud/api/llm` — required alongside the key |
+| `LUMEN_CHAOS_MODE` | `off` | `off` · `on` (=30%) · or a decimal like `0.5` — forces LLM calls to fail to demo the deterministic fallback chain |
 | `ELEVENLABS_API_KEY` | _(required for voice)_ | from https://elevenlabs.io |
 | `ELEVENLABS_VOICE_ID` | `21m00Tcm4TlvDq8ikWAM` | "Rachel" — replace with any voice |
 | `ELEVENLABS_MODEL_ID` | `eleven_turbo_v2_5` | multilingual, auto-detects language |
@@ -532,6 +576,8 @@ To add a new country pack, edit `backend/app/services/seed.py`:
 
 | Pattern | Where |
 |---|---|
+| **TrueFoundry AI Gateway** | `services/openrouter.py::_gateway_config()` — picks TrueFoundry over OpenRouter when both env vars are set; cross-provider failover handled upstream |
+| **Chaos-mode failure injection** | `services/openrouter.py::_chaos_rate()` — `LUMEN_CHAOS_MODE=on` flips a fraction of LLM calls to raise, exercising every fallback path on demand |
 | **LLM failure → deterministic fallback** | Every `agents/*.py` `run()` wraps the LLM call; on failure, returns a hand-tuned synthesizer output |
 | **Streaming SSE never blocks** | Each agent yields its event before invoking the next; partial pipelines render even on mid-stream failure |
 | **Voice fallback chain** | Server-side TTS → browser SpeechSynthesis → text typing |
